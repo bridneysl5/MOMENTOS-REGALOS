@@ -83,3 +83,59 @@ body {
     0%, 100% { transform: translate(0, 0) scale(1); }
     50% { transform: translate(30px, -50px) scale(1.1); }
 }
+
+/* Efecto corazones del cursor */
+.cursor-heart {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 14px;
+    line-height: 1;
+    color: #e11d48;
+    opacity: 0.9;
+    animation: heartFloat 850ms ease-out forwards;
+}
+
+@keyframes heartFloat {
+    0% {
+        transform: translate(-50%, -50%) scale(0.6);
+        opacity: 0.95;
+    }
+    100% {
+        transform: translate(-50%, -90%) scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* Explosion de corazones al pulsar Agregar */
+.heart-burst {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 9998;
+}
+
+.heart-burst .heart-particle {
+    position: absolute;
+    font-size: 14px;
+    line-height: 1;
+    opacity: 0.95;
+    transform: rotate(var(--angle)) translateX(0) scale(0.7);
+    animation: heartBurstFly 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes heartBurstFly {
+    0% {
+        transform: rotate(var(--angle)) translateX(0) scale(0.7);
+        opacity: 0.95;
+    }
+    100% {
+        transform: rotate(var(--angle)) translateX(var(--distance)) scale(1.15);
+        opacity: 0;
+    }
+}

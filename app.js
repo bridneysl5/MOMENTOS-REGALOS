@@ -35,7 +35,62 @@ document.addEventListener('DOMContentLoaded', () => {
     attachHomeCarouselCartActions();
     initializeSearch();
     initializeCorporateFormValidation();
+    initializeCursorHearts();
 });
+
+function initializeCursorHearts() {
+    let lastTime = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const hearts = ['❤', '♥', '♡'];
+
+    document.addEventListener('mousemove', event => {
+        const now = Date.now();
+        const dx = Math.abs(event.clientX - lastX);
+        const dy = Math.abs(event.clientY - lastY);
+        if (now - lastTime < 40 || (dx + dy) < 8) return;
+
+        lastTime = now;
+        lastX = event.clientX;
+        lastY = event.clientY;
+
+        const heart = document.createElement('span');
+        heart.className = 'cursor-heart';
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = `${event.clientX}px`;
+        heart.style.top = `${event.clientY}px`;
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 900);
+    }, { passive: true });
+}
+
+function triggerHeartBurst(sourceEl) {
+    if (!sourceEl || !sourceEl.getBoundingClientRect) return;
+    const rect = sourceEl.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const burst = document.createElement('div');
+    burst.className = 'heart-burst';
+    burst.style.left = `${centerX}px`;
+    burst.style.top = `${centerY}px`;
+
+    const hearts = ['❤', '♥', '♡', '💖'];
+    const particles = 16;
+    for (let i = 0; i < particles; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'heart-particle';
+        particle.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        particle.style.setProperty('--angle', `${(360 / particles) * i}deg`);
+        particle.style.setProperty('--distance', `${24 + Math.random() * 26}px`);
+        particle.style.color = i % 2 === 0 ? '#e11d48' : '#fb7185';
+        burst.appendChild(particle);
+    }
+
+    document.body.appendChild(burst);
+    setTimeout(() => burst.remove(), 900);
+}
 
 // --- Horizontal Scroll functions (Carousels) ---
 window.scrollSlider = function(direction, id) {
@@ -134,7 +189,7 @@ function renderSearchResults(results, query) {
                     <p class="text-xs text-stone-500">${item.categoryTitle}</p>
                     <p class="text-sm font-bold text-rose-600">S/ ${item.price.toFixed(2)}</p>
                 </div>
-                <button type="button" onclick="addToCart('${item.categoryKey}', '${item.id}')" class="shrink-0 bg-brand-black text-white text-xs font-bold px-3 py-2 rounded-full hover:bg-rose-600 transition">
+                <button type="button" onclick="addToCart('${item.categoryKey}', '${item.id}', this)" class="shrink-0 bg-brand-black text-white text-xs font-bold px-3 py-2 rounded-full hover:bg-rose-600 transition">
                     Agregar
                 </button>
             </div>
@@ -283,7 +338,7 @@ function attachHomeCarouselCartActions() {
             if (product) {
                 buttonEl.type = 'button';
                 buttonEl.onclick = function() {
-                    addToCart(category, product.id);
+                    addToCart(category, product.id, buttonEl);
                 };
                 buttonEl.disabled = false;
             } else {
@@ -431,7 +486,7 @@ function renderGrid() {
                 ${tagHtml}
                 <img src="${p.img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="${p.name}">
                 <div class="absolute inset-0 bg-brand-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4">
-                    <button onclick="addToCart(currentCategory, '${p.id}')" class="w-full bg-white/95 backdrop-blur-md text-brand-black py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-rose-600 hover:text-white transition shadow-xl text-sm">
+                    <button onclick="addToCart(currentCategory, '${p.id}', this)" class="w-full bg-white/95 backdrop-blur-md text-brand-black py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-rose-600 hover:text-white transition shadow-xl text-sm">
                         ${buttonActionText}
                     </button>
                 </div>
@@ -636,7 +691,7 @@ window.toggleCart = function() {
     }
 }
 
-window.addToCart = function(productKey, productId) {
+window.addToCart = function(productKey, productId, sourceEl = null) {
     let item = null;
     let isBuilder = (productKey === 'builder');
     
@@ -692,6 +747,7 @@ window.addToCart = function(productKey, productId) {
         renderBuilderCatalog();
     }
     
+    triggerHeartBurst(sourceEl);
     updateCartUI();
     if (!isCartOpen) toggleCart();
     else renderCartSidebar();
