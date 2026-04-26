@@ -36,7 +36,193 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeSearch();
     initializeCorporateFormValidation();
     initializeCursorHearts();
+    initializeHeroAutoSlider();
+    initializeProductPreview();
+    initializeFreeWheel();
 });
+
+const freeWheelPrizes = [
+    'Mascarilla Facial',
+    'Esponjas',
+    'Espejo',
+    'Ganchitos',
+    'Aretes',
+    'Regalo sorpresa'
+];
+let freeWheelRotation = 0;
+let freeWheelSpinning = false;
+let freeWheelSelectedPrize = null;
+let freeWheelCanClaim = false;
+let mobileFreeCtaDismissed = false;
+
+function persistFreeWheelState() {
+    const payload = {
+        selectedPrize: freeWheelSelectedPrize,
+        canClaim: freeWheelCanClaim,
+        ctaDismissed: mobileFreeCtaDismissed
+    };
+    localStorage.setItem('momentosFreeWheelState', JSON.stringify(payload));
+}
+
+function restoreFreeWheelState() {
+    const raw = localStorage.getItem('momentosFreeWheelState');
+    if (!raw) return;
+    try {
+        const state = JSON.parse(raw);
+        freeWheelSelectedPrize = state.selectedPrize || null;
+        freeWheelCanClaim = Boolean(state.canClaim);
+        mobileFreeCtaDismissed = Boolean(state.ctaDismissed);
+    } catch (e) {
+        localStorage.removeItem('momentosFreeWheelState');
+    }
+}
+
+window.openFreeWheelFromMobile = function() {
+    mobileFreeCtaDismissed = true;
+    const mobileCta = document.getElementById('mobile-free-cta');
+    if (mobileCta) mobileCta.classList.add('hidden');
+    persistFreeWheelState();
+    toggleFreeWheel(true);
+};
+
+window.toggleFreeWheel = function(forceOpen) {
+    const overlay = document.getElementById('free-wheel-overlay');
+    const modal = document.getElementById('free-wheel-modal');
+    const mobileCta = document.getElementById('mobile-free-cta');
+    if (!overlay || !modal) return;
+
+    const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : overlay.classList.contains('hidden');
+    if (shouldOpen) {
+        overlay.classList.remove('hidden');
+        modal.classList.remove('hidden');
+        if (mobileCta) mobileCta.classList.add('hidden');
+    } else {
+        overlay.classList.add('hidden');
+        modal.classList.add('hidden');
+        if (mobileCta && !mobileFreeCtaDismissed) mobileCta.classList.remove('hidden');
+    }
+};
+
+function initializeFreeWheel() {
+    restoreFreeWheelState();
+    const mobileCta = document.getElementById('mobile-free-cta');
+    if (mobileCta && mobileFreeCtaDismissed) mobileCta.classList.add('hidden');
+    if (freeWheelSelectedPrize) {
+        const resultEl = document.getElementById('free-wheel-result');
+        const spinBtn = document.getElementById('free-wheel-spin-btn');
+        if (resultEl) {
+            resultEl.className = `mt-4 text-sm font-semibold text-center ${freeWheelCanClaim ? 'text-emerald-700' : 'text-amber-700'}`;
+            resultEl.innerText = freeWheelCanClaim
+                ? `Te toco: ${freeWheelSelectedPrize} 🎉 Premio activado.`
+                : `Te toco: ${freeWheelSelectedPrize}. Este premio puede reclamarse por una compra mayor a S/ 30.`;
+        }
+        if (spinBtn) {
+            spinBtn.innerText = 'Reclamar';
+            spinBtn.setAttribute('onclick', 'claimFreeWheelPrize()');
+        }
+    }
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') toggleFreeWheel(false);
+    });
+}
+
+window.spinFreeWheel = function() {
+    if (freeWheelSpinning) return;
+    const resultEl = document.getElementById('free-wheel-result');
+    const disc = document.getElementById('free-wheel-disc');
+    const spinBtn = document.getElementById('free-wheel-spin-btn');
+    if (!resultEl || !disc || !spinBtn) return;
+
+    freeWheelSpinning = true;
+    spinBtn.disabled = true;
+    spinBtn.innerText = 'Girando...';
+    spinBtn.setAttribute('onclick', 'spinFreeWheel()');
+    resultEl.className = 'mt-4 text-sm font-semibold text-center text-stone-700';
+    resultEl.innerText = 'Girando...';
+
+    const prizeIndex = Math.floor(Math.random() * freeWheelPrizes.length);
+    const sliceDeg = 360 / freeWheelPrizes.length;
+    const targetDeg = (360 - (prizeIndex * sliceDeg + sliceDeg / 2)) % 360;
+    freeWheelRotation += 1440 + targetDeg;
+    disc.style.transform = `rotate(${freeWheelRotation}deg)`;
+
+    setTimeout(() => {
+        freeWheelSelectedPrize = freeWheelPrizes[prizeIndex];
+        const cartTotal = globalCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        freeWheelCanClaim = cartTotal > 30;
+        resultEl.className = `mt-4 text-sm font-semibold text-center ${freeWheelCanClaim ? 'text-emerald-700' : 'text-amber-700'}`;
+        resultEl.innerText = freeWheelCanClaim
+            ? `Te toco: ${freeWheelSelectedPrize} 🎉 Premio activado.`
+            : `Te toco: ${freeWheelSelectedPrize}. Este premio puede reclamarse por una compra mayor a S/ 30.`;
+        persistFreeWheelState();
+        freeWheelSpinning = false;
+        spinBtn.disabled = false;
+        spinBtn.innerText = 'Reclamar';
+        spinBtn.setAttribute('onclick', 'claimFreeWheelPrize()');
+        renderCartSidebar();
+    }, 3300);
+};
+
+window.claimFreeWheelPrize = function() {
+    if (!freeWheelSelectedPrize) return;
+    toggleFreeWheel(false);
+    if (!isCartOpen) toggleCart();
+    else renderCartSidebar();
+};
+
+window.toggleProductPreview = function(forceOpen) {
+    const overlay = document.getElementById('product-preview-overlay');
+    const modal = document.getElementById('product-preview-modal');
+    if (!overlay || !modal) return;
+
+    const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : overlay.classList.contains('hidden');
+    if (shouldOpen) {
+        overlay.classList.remove('hidden');
+        modal.classList.remove('hidden');
+    } else {
+        overlay.classList.add('hidden');
+        modal.classList.add('hidden');
+    }
+};
+
+window.openProductPreview = function(imgSrc, titleText) {
+    const img = document.getElementById('product-preview-image');
+    const title = document.getElementById('product-preview-title');
+    if (!img || !title) return;
+    img.src = imgSrc;
+    title.innerText = titleText || 'Vista del producto';
+    toggleProductPreview(true);
+};
+
+function initializeProductPreview() {
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') toggleProductPreview(false);
+    });
+}
+
+function initializeHeroAutoSlider() {
+    const heroImage = document.getElementById('hero-main-image');
+    if (!heroImage) return;
+
+    const slides = [
+        'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=900&fit=crop',
+        'https://images.unsplash.com/photo-1558301211-0d8c8ddee6ec?q=80&w=900&fit=crop',
+        'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?q=80&w=900&fit=crop',
+        'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=900&fit=crop'
+    ];
+
+    let current = 0;
+    heroImage.style.transition = 'opacity 450ms ease';
+
+    setInterval(() => {
+        current = (current + 1) % slides.length;
+        heroImage.style.opacity = '0';
+        setTimeout(() => {
+            heroImage.src = slides[current];
+            heroImage.style.opacity = '1';
+        }, 220);
+    }, 3000);
+}
 
 function initializeCursorHearts() {
     let lastTime = 0;
@@ -341,6 +527,16 @@ function attachHomeCarouselCartActions() {
                     addToCart(category, product.id, buttonEl);
                 };
                 buttonEl.disabled = false;
+
+                const imageWrap = card.querySelector('.image-zoom-container');
+                const imageEl = card.querySelector('img');
+                if (imageWrap && imageEl && !imageWrap.querySelector('.product-eye-btn')) {
+                    imageWrap.insertAdjacentHTML('beforeend', `
+                        <button type="button" class="product-eye-btn absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-white/90 text-brand-black border border-stone-200 shadow-sm flex items-center justify-center hover:bg-white transition" onclick="openProductPreview('${product.img}', '${product.name.replace(/'/g, "\\'")}')">
+                            <i data-lucide="eye" size="16"></i>
+                        </button>
+                    `);
+                }
             } else {
                 buttonEl.type = 'button';
                 buttonEl.onclick = function() {
@@ -484,9 +680,12 @@ function renderGrid() {
         <div class="group relative fade-in-up" style="animation-play-state: running; opacity: 1; transform: none;">
             <div class="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-stone-200 mb-4 relative shadow-sm border border-stone-100">
                 ${tagHtml}
+                <button type="button" class="product-eye-btn absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-white/90 text-brand-black border border-stone-200 shadow-sm flex items-center justify-center hover:bg-white transition" onclick="openProductPreview('${p.img}', '${p.name.replace(/'/g, "\\'")}')">
+                    <i data-lucide="eye" size="16"></i>
+                </button>
                 <img src="${p.img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="${p.name}">
-                <div class="absolute inset-0 bg-brand-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4">
-                    <button onclick="addToCart(currentCategory, '${p.id}', this)" class="w-full bg-white/95 backdrop-blur-md text-brand-black py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-rose-600 hover:text-white transition shadow-xl text-sm">
+                <div class="absolute inset-0 bg-brand-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                    <button onclick="addToCart(currentCategory, '${p.id}', this)" class="w-full bg-white/95 backdrop-blur-md text-brand-black py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-rose-600 hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300 shadow-xl text-sm">
                         ${buttonActionText}
                     </button>
                 </div>
@@ -519,6 +718,8 @@ let currentBuilderCategory = 'all';
 window.filterBuilder = function(cat) {
     currentBuilderCategory = cat;
     renderBuilderCatalog();
+    const mobileSelect = document.getElementById('builder-mobile-select');
+    if (mobileSelect) mobileSelect.value = cat;
     
     // Update active styles on sidebar buttons
     const btns = document.querySelectorAll('#builder-categories-list button');
@@ -641,7 +842,7 @@ function renderMyBox() {
     });
     
     let packagingCost = 0;
-    if (sum <= 30 && sum > 0 && !isEmpresasMode) {
+    if (sum < 30 && sum > 0 && !isEmpresasMode) {
         packagingCost = 5;
         boxList.insertAdjacentHTML('beforeend', `
             <div class="flex justify-between items-center py-3 border-b border-stone-100 last:border-0 fade-in-up" style="animation-play-state: running;">
@@ -649,7 +850,7 @@ function renderMyBox() {
                 <span class="text-sm font-bold text-stone-600">S/ 5.00</span>
             </div>
         `);
-    } else if (sum > 30 && !isEmpresasMode) {
+    } else if (sum >= 30 && !isEmpresasMode) {
         boxList.insertAdjacentHTML('beforeend', `
             <div class="flex justify-between items-center py-3 border-b border-stone-100 last:border-0 fade-in-up" style="animation-play-state: running;">
                 <span class="text-sm font-medium text-emerald-700 italic"><i data-lucide="package-check" size="14" class="inline mr-1"></i> Empaque + Dedicatoria</span>
@@ -706,14 +907,14 @@ window.addToCart = function(productKey, productId, sourceEl = null) {
             image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=200',
             price: (() => {
                 let basePrice = myBox.reduce((s, m) => s + (m.item.price * m.qty), 0);
-                let pCost = (basePrice <= 30 && basePrice > 0) ? 5 : 0;
+                let pCost = (basePrice < 30 && basePrice > 0) ? 5 : 0;
                 return basePrice + (isEmpresasMode ? 0 : pCost);
             })(),
             qty: builderBoxCount,
             isBuilder: true,
             packagingCost: (() => {
                 let basePrice = myBox.reduce((s, m) => s + (m.item.price * m.qty), 0);
-                return (basePrice <= 30 && basePrice > 0) ? 5 : 0;
+                return (basePrice < 30 && basePrice > 0) ? 5 : 0;
             })(),
             items: JSON.parse(JSON.stringify(myBox))
         };
@@ -801,6 +1002,7 @@ window.renderCartSidebar = function() {
     }
 
     container.innerHTML = '';
+    const cartTotalValue = globalCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
     
     if (globalCart.length === 0) {
         totalEl.innerText = 'S/ 0.00';
@@ -813,6 +1015,18 @@ window.renderCartSidebar = function() {
                 <p class="text-xs mt-2">Agrega productos o arma un regalo.</p>
             </div>
         `;
+        if (freeWheelSelectedPrize) {
+            const canClaimEmpty = cartTotalValue > 30;
+            container.innerHTML += `
+                <div class="mt-4 p-3 rounded-xl border ${canClaimEmpty ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}">
+                    <p class="text-xs uppercase tracking-wide font-bold ${canClaimEmpty ? 'text-emerald-700' : 'text-amber-700'}">Premio GRATIS</p>
+                    <p class="text-sm font-semibold text-brand-black mt-1">${freeWheelSelectedPrize}</p>
+                    <p class="text-[11px] mt-1 ${canClaimEmpty ? 'text-emerald-700' : 'text-amber-700'}">
+                        ${canClaimEmpty ? 'Premio activado para reclamar.' : 'Se activa con compra mayor a S/ 30.'}
+                    </p>
+                </div>
+            `;
+        }
         lucide.createIcons();
         return;
     }
@@ -856,6 +1070,24 @@ window.renderCartSidebar = function() {
             </div>
         `;
     });
+
+    if (freeWheelSelectedPrize) {
+        const canClaim = totalPrice > 30;
+        freeWheelCanClaim = canClaim;
+        persistFreeWheelState();
+        container.innerHTML += `
+            <div class="p-4 rounded-xl border ${canClaim ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs uppercase tracking-wide font-bold ${canClaim ? 'text-emerald-700' : 'text-amber-700'}">Premio GRATIS</p>
+                    <span class="text-[11px] font-bold ${canClaim ? 'text-emerald-700' : 'text-amber-700'}">${canClaim ? 'ACTIVO' : 'BLOQUEADO'}</span>
+                </div>
+                <p class="text-sm font-semibold text-brand-black mt-1">${freeWheelSelectedPrize}</p>
+                <p class="text-[11px] mt-1 ${canClaim ? 'text-emerald-700' : 'text-amber-700'}">
+                    ${canClaim ? 'Listo para reclamar sin costo.' : 'Se activa cuando tu compra sea mayor a S/ 30.'}
+                </p>
+            </div>
+        `;
+    }
     
     totalEl.innerText = `S/ ${totalPrice.toFixed(2)}`;
     lucide.createIcons();
@@ -886,6 +1118,13 @@ window.checkoutConsumer = function() {
         if (index < globalCart.length - 1) text += `\n`; // Espaciado entre items
         total += item.price * item.qty;
     });
+
+    if (freeWheelSelectedPrize) {
+        const canClaim = total > 30;
+        if (canClaim) {
+            text += `\n*Premio GRATIS:* ${freeWheelSelectedPrize}\n`;
+        }
+    }
     
     text += `\n*TOTAL ESTIMADO:* S/ ${total.toFixed(2)}\n\nPor favor envíenme los detalles para realizar el pago.`;
     

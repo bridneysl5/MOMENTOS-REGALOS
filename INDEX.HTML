@@ -48,9 +48,10 @@
                     <button onclick="showHome()" class="text-sm font-medium hover:text-stone-900 transition focus:outline-none">Inicio</button>
                     <button onclick="navToCategory('tortas')" class="text-sm font-medium hover:text-stone-900 transition focus:outline-none">Catálogo</button>
                     <button onclick="navToBuilder()" class="text-sm font-medium hover:text-rose-600 transition focus:outline-none">Personalización</button>
+                    <button onclick="toggleFreeWheel(true)" class="text-sm font-extrabold text-emerald-600 hover:text-emerald-700 transition focus:outline-none">GRATIS</button>
                     <button onclick="showEmpresas()" class="text-sm font-medium hover:text-rose-600 transition focus:outline-none font-bold">Para Empresas</button>
                 </div>
-                <div class="flex items-center gap-5">
+                <div class="flex items-center gap-3">
                     <button onclick="toggleSearch(true)" class="text-stone-500 hover:text-brand-black transition" aria-label="Buscar productos"><i data-lucide="search" size="20" stroke-width="1.5"></i></button>
                 </div>
             </div>
@@ -113,21 +114,22 @@
             </div>
             
             <!-- Hero Image Showcase -->
-            <div class="relative z-10 fade-in-up delay-200 hidden md:flex justify-center items-center w-full h-[450px] mt-6 md:mt-0">
+            <div class="relative z-10 fade-in-up delay-200 hidden md:flex justify-center items-center w-full h-[540px] mt-6 md:mt-0">
                 <!-- Large Backdrop Shape -->
-                <div class="absolute w-[380px] h-[380px] bg-gradient-to-tr from-rose-200 to-amber-100 rounded-full blur-[40px] animate-pulse"></div>
+                <div class="absolute w-[460px] h-[460px] bg-gradient-to-tr from-rose-200 to-amber-100 rounded-full blur-[40px] animate-pulse"></div>
                 <!-- Inner solid framing layer -->
-                <div class="absolute w-[300px] h-[300px] bg-white rounded-full shadow-2xl border border-white/50 backdrop-blur-sm"></div>
+                <div class="absolute w-[360px] h-[360px] bg-white rounded-full shadow-2xl border border-white/50 backdrop-blur-sm"></div>
                 
                 <!-- Main Product Image -->
-                <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=800&fit=crop" class="w-full max-w-[280px] aspect-[3/4] object-cover rounded-[2rem] relative z-10 transform -rotate-3 hover:rotate-0 transition duration-700 shadow-2xl border-4 border-white" alt="Regalo Premium">
+                <img id="hero-main-image" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=900&fit=crop" class="w-full max-w-[360px] aspect-[3/4] object-cover rounded-[2rem] relative z-10 transform -rotate-3 hover:rotate-0 transition duration-700 shadow-2xl border-4 border-white" alt="Regalo Premium">
                 
                 <!-- Floating Glass Label -->
                 <div class="absolute top-12 -left-8 px-6 py-4 rounded-3xl flex items-center gap-4 border border-white/60 animate-bounce z-50 shadow-xl backdrop-blur-md bg-white/80" style="animation-duration: 4s;">
                     <div class="bg-gradient-to-tr from-rose-500 to-rose-400 p-3.5 rounded-full shadow-[0_5px_15px_rgba(225,29,72,0.3)]"><i data-lucide="gift" size="20" class="text-white"></i></div>
                     <div>
-                        <p class="text-[10px] text-stone-500 uppercase tracking-widest font-bold">Arma tu caja</p>
+                        <p class="text-[10px] text-stone-500 uppercase tracking-widest font-bold">Arma tu regalo</p>
                         <p class="font-bold text-lg text-brand-black">A medida</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wide text-rose-600 mt-1">Desde 10 soles</p>
                     </div>
                 </div>
             </div>
@@ -211,7 +213,7 @@
                         <h3 class="text-3xl md:text-4xl font-bold serif text-brand-black">Tortas Premium</h3>
                         <p class="text-stone-500 mt-2 text-sm md:text-base">Nuestros pasteles más solicitados, pura elegancia y sabor.</p>
                     </div>
-                    <div class="flex gap-2 shrink-0 hidden sm:flex">
+                    <div class="flex gap-2 shrink-0">
                         <button onclick="scrollSlider('left', 'slider-tortas')" class="w-10 h-10 rounded-full border border-stone-300 flex items-center justify-center text-stone-500 hover:text-brand-black hover:border-brand-black hover:bg-stone-100 transition"><i data-lucide="chevron-left" size="20"></i></button>
                         <button onclick="scrollSlider('right', 'slider-tortas')" class="w-10 h-10 rounded-full bg-brand-black flex items-center justify-center text-white hover:bg-rose-600 transition shadow-md"><i data-lucide="chevron-right" size="20"></i></button>
                     </div>
@@ -300,7 +302,7 @@
                         <h3 class="text-3xl md:text-4xl font-bold serif text-brand-black">Luxury Boxes</h3>
                         <p class="text-stone-500 mt-2 text-sm md:text-base">Misterio y elegancia en estuches cuidadosamente seleccionados.</p>
                     </div>
-                    <div class="flex gap-2 shrink-0 hidden sm:flex">
+                    <div class="flex gap-2 shrink-0">
                         <button onclick="scrollSlider('left', 'slider-boxes')" class="w-10 h-10 rounded-full border border-stone-300 flex items-center justify-center text-stone-500 hover:text-brand-black hover:border-brand-black hover:bg-stone-100 transition"><i data-lucide="chevron-left" size="20"></i></button>
                         <button onclick="scrollSlider('right', 'slider-boxes')" class="w-10 h-10 rounded-full bg-brand-black flex items-center justify-center text-white hover:bg-rose-600 transition shadow-md"><i data-lucide="chevron-right" size="20"></i></button>
                     </div>
@@ -388,7 +390,7 @@
                         <h3 class="text-3xl md:text-4xl font-bold serif text-brand-black">Desayunos VIP</h3>
                         <p class="text-stone-500 mt-2 text-sm md:text-base">Mimos matutinos llenos de detalles de autor.</p>
                     </div>
-                    <div class="flex gap-2 shrink-0 hidden sm:flex">
+                    <div class="flex gap-2 shrink-0">
                         <button onclick="scrollSlider('left', 'slider-desayunos')" class="w-10 h-10 rounded-full border border-stone-300 flex items-center justify-center text-stone-500 hover:text-brand-black hover:border-brand-black hover:bg-stone-100 transition"><i data-lucide="chevron-left" size="20"></i></button>
                         <button onclick="scrollSlider('right', 'slider-desayunos')" class="w-10 h-10 rounded-full bg-brand-black flex items-center justify-center text-white hover:bg-rose-600 transition shadow-md"><i data-lucide="chevron-right" size="20"></i></button>
                     </div>
@@ -462,7 +464,7 @@
                         <h3 class="text-3xl md:text-4xl font-bold serif text-brand-black">Arreglos Florales</h3>
                         <p class="text-stone-500 mt-2 text-sm md:text-base">Flores de importación y diseño botánico.</p>
                     </div>
-                    <div class="flex gap-2 shrink-0 hidden sm:flex">
+                    <div class="flex gap-2 shrink-0">
                         <button onclick="scrollSlider('left', 'slider-arreglos')" class="w-10 h-10 rounded-full border border-stone-300 flex items-center justify-center text-stone-500 hover:text-brand-black hover:border-brand-black hover:bg-stone-100 transition"><i data-lucide="chevron-left" size="20"></i></button>
                         <button onclick="scrollSlider('right', 'slider-arreglos')" class="w-10 h-10 rounded-full bg-brand-black flex items-center justify-center text-white hover:bg-rose-600 transition shadow-md"><i data-lucide="chevron-right" size="20"></i></button>
                     </div>
@@ -537,7 +539,7 @@
                         <h3 class="text-3xl md:text-4xl font-bold serif text-brand-black">Gift Sets</h3>
                         <p class="text-stone-500 mt-2 text-sm md:text-base">Combos perfectos listos para sorprender.</p>
                     </div>
-                    <div class="flex gap-2 shrink-0 hidden sm:flex">
+                    <div class="flex gap-2 shrink-0">
                         <button onclick="scrollSlider('left', 'slider-giftsets')" class="w-10 h-10 rounded-full border border-stone-300 flex items-center justify-center text-stone-500 hover:text-brand-black hover:border-brand-black hover:bg-stone-100 transition"><i data-lucide="chevron-left" size="20"></i></button>
                         <button onclick="scrollSlider('right', 'slider-giftsets')" class="w-10 h-10 rounded-full bg-brand-black flex items-center justify-center text-white hover:bg-rose-600 transition shadow-md"><i data-lucide="chevron-right" size="20"></i></button>
                     </div>
@@ -699,7 +701,17 @@
                     <!-- Builder Sidebar -->
                     <div class="w-full md:w-40 shrink-0">
                         <h4 class="font-bold text-xs uppercase text-stone-400 mb-4 tracking-widest pl-2">Categorías</h4>
-                        <ul class="space-y-1.5" id="builder-categories-list">
+                        <select id="builder-mobile-select" onchange="filterBuilder(this.value)" class="md:hidden w-full mb-4 px-3 py-2 rounded-lg border border-stone-200 bg-white text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <option value="all">Todos</option>
+                            <option value="peluches">Osos y Peluches</option>
+                            <option value="makeup">Makeup</option>
+                            <option value="skincare">Skin Care</option>
+                            <option value="bolsos">Bolsos Premium</option>
+                            <option value="dulces">Dulces y Chocolates</option>
+                            <option value="licores">Licores</option>
+                            <option value="decoracion">Detalles y Deco</option>
+                        </select>
+                        <ul class="space-y-1.5 hidden md:block" id="builder-categories-list">
                             <li><button data-cat="all" onclick="filterBuilder('all')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-bold bg-rose-50 text-rose-600 transition">Todos</button></li>
                             <li><button data-cat="peluches" onclick="filterBuilder('peluches')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Osos y Peluches</button></li>
                             <li><button data-cat="makeup" onclick="filterBuilder('makeup')" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 transition">Makeup</button></li>
@@ -753,7 +765,7 @@
                         <button id="btn-finish-builder" onclick="addToCart('builder', null, this)" class="w-full bg-brand-black text-white py-4 rounded-full font-bold hover:bg-rose-600 transition flex items-center justify-center gap-2 shadow-[0_10px_25px_rgba(0,0,0,0.1)]">
                             Agregar al Carrito <i data-lucide="shopping-cart" size="18"></i>
                         </button>
-                        <p id="builder-packaging-notice" class="text-[11px] text-center text-stone-500 mt-6 px-4 py-3 bg-stone-50 rounded-xl leading-relaxed tracking-wide">En compras mayores a S/ 30, el empaque y la dedicatoria son <span class="font-extrabold text-emerald-700 uppercase">gratis</span>. En montos menores, el costo es S/ 5.00.</p>
+                        <p id="builder-packaging-notice" class="text-[11px] text-center text-stone-500 mt-6 px-4 py-3 bg-stone-50 rounded-xl leading-relaxed tracking-wide">En compras mayores o iguales a S/ 30, el empaque y la dedicatoria son <span class="font-extrabold text-emerald-700 uppercase">gratis</span>. En montos menores, el costo es S/ 5.00.</p>
                     </div>
                 </div>
             </div>
@@ -771,16 +783,21 @@
         </a>
     </div>
 
+    <button id="mobile-free-cta" onclick="openFreeWheelFromMobile()" class="md:hidden fixed bottom-5 left-4 right-20 z-[120] bg-emerald-600 text-white text-sm font-extrabold py-3 rounded-full shadow-[0_10px_25px_rgba(5,150,105,0.35)] hover:bg-emerald-700 transition">
+        Reclama tu regalo gratis
+    </button>
+
     <!-- Right Sidebar Drawer (Shopping Cart) -->
-    <div id="cart-drawer-overlay" onclick="toggleCart()" class="fixed inset-x-0 bottom-0 top-20 bg-brand-black/40 backdrop-blur-sm z-50 hidden transition-opacity"></div>
-    <aside id="cart-drawer" class="fixed top-20 right-0 h-[calc(100vh-5rem)] w-full sm:w-[400px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div id="cart-drawer-overlay" onclick="toggleCart()" class="fixed inset-x-0 bottom-0 top-20 bg-brand-black/40 backdrop-blur-sm z-[300] hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-20 right-0 h-[calc(100vh-5rem)] w-full sm:w-[400px] bg-white shadow-2xl z-[310] transform translate-x-full transition-transform duration-300 flex flex-col">
         <!-- Header -->
         <div class="px-6 py-5 border-b border-stone-100 flex justify-between items-center bg-stone-50">
             <h3 class="font-bold font-serif text-xl text-brand-black flex items-center gap-2">
                 <div class="w-8 h-8 rounded-full bg-rose-100 flex justify-center items-center"><i data-lucide="shopping-cart" size="14" class="text-rose-600"></i></div> Mi Carrito
             </h3>
-            <button onclick="toggleCart()" class="w-8 h-8 rounded-full bg-stone-200 text-stone-500 flex items-center justify-center hover:bg-rose-600 hover:text-white transition-colors">
-                <i data-lucide="x" size="16"></i>
+            <button onclick="toggleCart()" class="w-8 h-8 rounded-full bg-brand-black text-white flex items-center justify-center border border-stone-300 hover:bg-rose-600 transition-colors">
+                <span class="text-lg leading-none sm:hidden">×</span>
+                <i data-lucide="x" size="16" class="hidden sm:block"></i>
             </button>
         </div>
         
@@ -870,6 +887,54 @@
         </div>
         <div class="p-4 sm:p-5">
             <p id="policy-modal-body" class="text-sm text-stone-600 leading-relaxed"></p>
+        </div>
+    </section>
+
+    <!-- Product Preview Modal -->
+    <div id="product-preview-overlay" onclick="toggleProductPreview(false)" class="fixed inset-0 bg-brand-black/60 backdrop-blur-sm z-[180] hidden transition-opacity"></div>
+    <section id="product-preview-modal" class="fixed inset-0 z-[190] hidden p-4 sm:p-8 flex items-center justify-center pointer-events-none">
+        <div class="w-full max-w-3xl pointer-events-auto">
+            <div class="flex justify-end mb-2">
+                <button onclick="toggleProductPreview(false)" class="w-9 h-9 rounded-full bg-white/90 text-stone-600 hover:bg-white transition shadow-sm">
+                    <i data-lucide="x" size="16"></i>
+                </button>
+            </div>
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl overflow-hidden">
+                <img id="product-preview-image" src="" alt="Vista del producto" class="w-full max-h-[78vh] object-contain bg-stone-50">
+                <div class="px-4 py-3 border-t border-stone-100">
+                    <p id="product-preview-title" class="text-sm font-medium text-stone-700 text-center"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gratis Wheel Modal -->
+    <div id="free-wheel-overlay" onclick="toggleFreeWheel(false)" class="fixed inset-0 bg-brand-black/60 backdrop-blur-sm z-[200] hidden transition-opacity"></div>
+    <section id="free-wheel-modal" class="fixed inset-0 z-[210] hidden p-4 sm:p-8 flex items-center justify-center pointer-events-none">
+        <div class="w-full max-w-xl pointer-events-auto bg-white rounded-3xl border border-stone-200 shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between p-4 border-b border-stone-100">
+                <h4 class="font-bold text-brand-black">Ruleta GRATIS</h4>
+                <button onclick="toggleFreeWheel(false)" class="w-8 h-8 rounded-full bg-stone-100 text-stone-500 hover:bg-stone-200 transition">
+                    <i data-lucide="x" size="14"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6">
+                <p class="text-xs sm:text-sm text-stone-500 mb-4">Premio valido solo para compras de paquetes mayores a S/ 30. Intentalo luego si aun no aplicas.</p>
+                <div class="relative flex justify-center mb-5">
+                    <div class="wheel-pointer"></div>
+                    <div id="free-wheel-disc" class="free-wheel-disc"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-stone-600 mb-5">
+                    <span>• Mascarilla Facial</span>
+                    <span>• Esponjas</span>
+                    <span>• Espejo</span>
+                    <span>• Ganchitos</span>
+                    <span>• Aretes</span>
+                    <span>• Regalo sorpresa</span>
+                </div>
+                <button id="free-wheel-spin-btn" onclick="spinFreeWheel()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition">Girar ruleta</button>
+                <p id="free-wheel-result" class="mt-4 text-sm font-semibold text-center text-stone-700"></p>
+            </div>
         </div>
     </section>
 
